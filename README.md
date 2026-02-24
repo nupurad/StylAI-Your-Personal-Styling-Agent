@@ -1,44 +1,89 @@
 # StylAI
 
-Full-stack scaffold for an AI personal stylist app.
+StylAI is an AI-powered personal stylist built for conversational shopping.  
+Users describe the look they want, upload pieces they already own, and get curated product recommendations that actually work together as an outfit.
 
-## Monorepo Structure
+This project is designed to feel fast, visual, and collaborative: chat-first UX, real-time response streaming, and product cards with stylist notes.
 
-- `frontend/`: Next.js + TypeScript chat UI
-- `backend/`: FastAPI orchestration API
+## Why StylAI
 
-## Frontend Highlights
+Most shopping tools recommend items in isolation. StylAI focuses on **outfit cohesion**:
 
-- Minimal conversational interface
-- Inline photo upload in chat
-- Product cards in message flow
-- SSE stream consumption for token-by-token assistant updates
+- Understands intent from natural language
+- Searches across a large real-time product catalog
+- Curates combinations that match vibe, occasion, and constraints (like budget)
+- Supports follow-up edits like “keep the jeans, swap the top”
 
-Key files:
+## Tech Stack
 
-- `frontend/src/app/page.tsx`: Chat screen and interaction logic
-- `frontend/src/lib/api.ts`: Backend REST/SSE integration
-- `frontend/src/components/ProductCard.tsx`: Product presentation
+### Frontend
 
-## Backend Highlights
+- **Next.js 14** + **TypeScript**
+- Chat-first interface with inline image upload
+- Real-time streaming UI over SSE
+- Reusable product card components for recommendation rendering
 
-- Single primary streaming endpoint: `POST /api/chat/stream`
-- Upload endpoint: `POST /api/upload`
-- Async orchestration pipeline:
-  1. Intent/query generation (`OllamaProvider` for text flow)
-  2. Parallel Channel3 search calls
-  3. Styling/filtering pass (`OllamaProvider` or `VisionProvider`)
-  4. SSE events streamed to frontend
+### Backend
 
-Key files:
+- **FastAPI** (Python)
+- Async orchestration pipeline
+- Parallel product search execution
+- SSE streaming endpoint for progressive assistant output
 
-- `backend/app/services/orchestrator.py`: End-to-end flow control
-- `backend/app/providers/ollama_provider.py`: Text intent + styling
-- `backend/app/providers/vision_provider.py`: Image-aware analysis + styling
-- `backend/app/services/channel3_client.py`: Product search adapter
-- `backend/app/services/storage.py`: Local or S3 temp image storage
+### AI + Data
 
-## Run Locally
+- **Ollama** for text tasks (intent parsing, follow-up handling, query generation, styling)
+- **Vision-capable provider** (OpenAI GPT-4o or Anthropic Claude) for photo-based recommendations
+- **Channel3 API** for product search (with mock fallback for local dev)
+
+### Storage
+
+- Local temp storage by default
+- Optional **S3** support for uploaded images
+
+## Core User Flows
+
+1. **Text-Based Outfit Request**
+   Example: “I want a top and jeans for a USC game.”
+   - Parse intent and required items
+   - Generate item-level search queries
+   - Fetch candidate products from Channel3 in parallel
+   - Curate final picks + stylist explanation
+   - Stream response back to UI
+
+2. **Photo Upload + Complementary Suggestions**
+   Example: upload dress photo + “show me footwear for this”
+   - Store image temporarily
+   - Extract attributes (color, silhouette, formality, etc.) via vision model
+   - Generate targeted product queries
+   - Curate best matches and explain why they work
+
+3. **Conversational Follow-Up**
+   Example: “I like the jeans but can we try a different top?”
+   - Maintains context across turns
+   - Reuses accepted items
+   - Regenerates only what needs to change
+
+## Project Structure
+
+```text
+StylAI/
+├── frontend/                    # Next.js + TypeScript app
+│   ├── src/app/                 # App router pages + global styles
+│   ├── src/components/          # Chat + product UI components
+│   ├── src/lib/                 # API and SSE stream client
+│   └── src/types/               # Shared frontend types
+├── backend/                     # FastAPI app
+│   ├── app/api/                 # Route handlers
+│   ├── app/core/                # Settings/config
+│   ├── app/models/              # Pydantic schemas
+│   ├── app/providers/           # Ollama + vision providers
+│   ├── app/services/            # Orchestrator, Channel3, storage
+│   └── app/utils/               # SSE helper utilities
+└── README.md
+```
+
+## Getting Started
 
 ### 1) Backend
 
@@ -60,24 +105,24 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open [http://localhost:3000](http://localhost:3000)
 
-## Environment Variables
 
-Backend vars are in `backend/.env.example` and include:
+## API Endpoints
 
-- Ollama: `ENABLE_OLLAMA`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL_TEXT`
-- Vision provider: `VISION_PROVIDER`, `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`
-- Channel3: `CHANNEL3_BASE_URL`, `CHANNEL3_SEARCH_PATH`, `CHANNEL3_API_KEY`
-- Storage: `STORAGE_MODE` (`local` or `s3`) and S3 settings
+- `POST /api/chat/stream`  
+  Main chat orchestration endpoint (SSE stream).
+- `POST /api/upload`  
+  Upload image and return a temporary URL.
+- `GET /health`  
+  Health check.
 
-Frontend vars:
 
-- `NEXT_PUBLIC_BACKEND_URL`
+## Roadmap
 
-## Notes
+- Better outfit-level scoring/ranking
+- Saved conversations and preference memory
+- Merchant-level filtering and price alerts
+- Stronger evaluation dataset for styling quality
 
-- Channel3 integration is implemented as an adapter with a mock fallback when API credentials are missing.
-- Text flow works without Ollama by default (`ENABLE_OLLAMA=false`) using a local heuristic fallback.
-- Vision flow is active when `image_url` is present in chat payload.
-- Conversation history is passed through each request and used in model prompts.
+

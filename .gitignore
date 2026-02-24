@@ -19,3 +19,6 @@ backend/.uploads/
 .env
 backend/.env
 frontend/.env
+.env.local
+.env.example
+
