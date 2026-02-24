@@ -1,0 +1,21 @@
+# OS
+.DS_Store
+
+# Node
+node_modules/
+frontend/.next/
+frontend/out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+
+# Upload temp
+backend/.uploads/
+
+# Env
+.env
+backend/.env
+frontend/.env

@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: stylai-backend
+Version: 0.1.0
+Summary: StylAI FastAPI backend
+Requires-Python: >=3.10
+Requires-Dist: fastapi==0.115.0
+Requires-Dist: uvicorn[standard]==0.30.6
+Requires-Dist: httpx==0.27.2
+Requires-Dist: pydantic==2.8.2
+Requires-Dist: pydantic-settings==2.4.0
+Requires-Dist: python-multipart==0.0.9
+Requires-Dist: boto3==1.35.20
+Requires-Dist: openai==1.43.0
+Requires-Dist: anthropic==0.34.2

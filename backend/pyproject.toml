@@ -1,0 +1,19 @@
+[project]
+name = "stylai-backend"
+version = "0.1.0"
+description = "StylAI FastAPI backend"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi==0.115.0",
+  "uvicorn[standard]==0.30.6",
+  "httpx==0.27.2",
+  "pydantic==2.8.2",
+  "pydantic-settings==2.4.0",
+  "python-multipart==0.0.9",
+  "boto3==1.35.20",
+  "openai==1.43.0",
+  "anthropic==0.34.2"
+]
+
+[tool.uv]
+dev-dependencies = []
